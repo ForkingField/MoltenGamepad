@@ -1,5 +1,4 @@
 #include "uinput.h"
-#include "eventlists/eventlist.h"
 #include "string.h"
 #include "virtual_devices/virtual_device.h"
 #include <sys/epoll.h>

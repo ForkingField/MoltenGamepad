@@ -2,7 +2,6 @@
 #include "moltengamepad.h"
 #include <getopt.h>
 #include <signal.h>
-#include <stdio.h>
 #include <csignal>
 #include <fstream>
 #include <sys/stat.h>
