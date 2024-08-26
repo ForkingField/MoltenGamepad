@@ -4,3 +4,11 @@ moltengamepad
 *.so
 *.po
 *.a
+
+# bear & clangd generated files
+.cache
+compile_commands.json
+compile_commands.events.json
+
+# auto generated manual & markdown files
+documentation/moltengamepad.*

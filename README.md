@@ -32,8 +32,8 @@ MoltenGamepad targets a set-it-and-forget-it daemon-like usage pattern,  where d
 ## Building
 If you get undefined KEY_* errors, you'll need to remove those lines from the eventlists. The following command should rebuild these eventlists to match your system. Afterwards you can try running `make` again. If this fails with `not found` you may need to update a variable in the Makefile to tell it where your key codes are defined.
 
-    make CC=gcc-12 CPP=g++-12 CXX=g++-12 LD=g++-12 eventlists
-    make CC=gcc-12 CPP=g++-12 CXX=g++-12 LD=g++-12
+    make eventlists
+    make
 
 
 The only linked libraries under this default target are libudev, libpthread, and libdl.
@@ -161,7 +161,6 @@ Documentation for the plugins is located in their source directory. (e.g. `sourc
 * Changing input mappings does not clear out previous values, potentially leading to stuck inputs.
 * Multiple inputs mapped to the same output event clobber each other. Desired behavior uncertain.
 * Will likely add some amount of input latency, though it hasn't been measured beyond playtests.
-* Building with GCC 13 or higher does not work
 
 ## Troubleshooting FAQ-ish Section
 
