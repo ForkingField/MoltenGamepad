@@ -1,3 +1,6 @@
+**NOTE: this is a fork of the unmaintained MoltenGamepad project you can see the original [here](https://github.com/jgeumlek/MoltenGamepad/)**
+**I've decided to maintain this so that it can still be used**
+
 # MoltenGamepad
 *Flexible input device remapper, geared towards gamepads*
 
