@@ -1,5 +1,5 @@
 #include "steam_controller.h"
-
+#include <stdexcept>
 
 #define BTN DEV_KEY
 #define ABS DEV_AXIS

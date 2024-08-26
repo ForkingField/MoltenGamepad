@@ -6,6 +6,7 @@
 #include <inttypes.h>
 #include <unistd.h>
 #include <cstring>
+#include <string>
 #include <errno.h>
 #include <vector>
 #include <mutex>
