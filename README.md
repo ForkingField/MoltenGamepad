@@ -1,4 +1,4 @@
-**NOTE: This is a fork of the unmaintained MoltenGamepad project, you can see the original [here].(https://github.com/jgeumlek/MoltenGamepad/).**
+**NOTE: This is a fork of the unmaintained MoltenGamepad project, you can see the original [here](https://github.com/jgeumlek/MoltenGamepad/).**
 **I've decided to maintain this so it can still be used and compiled without breaking because of compilers deprecating things this project needed & potentially add some new features.**
 
 # MoltenGamepad
