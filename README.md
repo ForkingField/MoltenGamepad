@@ -27,15 +27,14 @@ The goal is to make any controller "just work", even as they are inserted or rem
 * Can handle cases where one event device represents multiple logical controllers (like an arcade stick), or vice versa.
 * Virtual devices can process rumble events (but this is disabled by default. See `documentation/rumble.md`.)
 
-MoltenGamepad targets a set-it-and-forget-it daemon-like usage pattern,  where devices can connect or disconnect freely. Its main purpose is letting a user "standardize" their software to expect just one type of controller, and then automagically transform connected input devices to match that standardized abstraction. 
+MoltenGamepad targets a set-it-and-forget-it daemon-like usage pattern,  where devices can connect or disconnect freely. Its main purpose is letting a user "standardize" their software to expect just one type of controller, and then automagically transform connected input devices to match that standardized abstraction.
 
 ## Building
-
-    make
-
 If you get undefined KEY_* errors, you'll need to remove those lines from the eventlists. The following command should rebuild these eventlists to match your system. Afterwards you can try running `make` again. If this fails with `not found` you may need to update a variable in the Makefile to tell it where your key codes are defined.
 
-    make eventlists
+    make CC=gcc-12 CPP=g++-12 CXX=g++-12 LD=g++-12 eventlists
+    make CC=gcc-12 CPP=g++-12 CXX=g++-12 LD=g++-12
+
 
 The only linked libraries under this default target are libudev, libpthread, and libdl.
 
@@ -78,13 +77,13 @@ A socket can be made with `--make-socket`. This also creates a special file, one
 ## Configuration Locations
 
 Configuration files follow the XDG specification.  `$XDG_CONFIG_HOME` is checked first before falling back to check the listed directories in `$XDG_CONFIG_DIRS`. A `moltengamepad` folder is used within these directories.
- 
+
 With the default values for these XDG variables the following behavior applies:
 
 * User specific files are located in `~/.config/moltengamepad/`
 * Systemwide files are located in `/etc/xdg/moltengamepad/`
 
-Profiles are located in a `profiles` subdirectory of a configuration directory. 
+Profiles are located in a `profiles` subdirectory of a configuration directory.
 
 Generic driver specifications are in a `gendevices` subdirectory of a configuration directory.
 
@@ -125,19 +124,19 @@ Next, go a head and connect a recognized input device. You should see it be iden
 
 Try pressing a button on your input device, and you should see it get assigned an output slot.
 
-Try `print profiles`, and notice how there are profiles for each driver and each device. Changes to a driver profile will propagate to all connected devices and future connected devices! The `gamepad` profile will propagate changes to the appropriate driver profiles. 
+Try `print profiles`, and notice how there are profiles for each driver and each device. Changes to a driver profile will propagate to all connected devices and future connected devices! The `gamepad` profile will propagate changes to the appropriate driver profiles.
 
 Try changing an input mapping
 
     wiimote.wm_a = start
 
-or 
+or
 
     wiimote.wm_a = key(key_a)
 
 Try changing the output slot assignment:
 
-    move <device name> to virtpad2 
+    move <device name> to virtpad2
 
 Try printing out the event name aliases of a device or driver
 
@@ -162,6 +161,7 @@ Documentation for the plugins is located in their source directory. (e.g. `sourc
 * Changing input mappings does not clear out previous values, potentially leading to stuck inputs.
 * Multiple inputs mapped to the same output event clobber each other. Desired behavior uncertain.
 * Will likely add some amount of input latency, though it hasn't been measured beyond playtests.
+* Building with GCC 13 or higher does not work
 
 ## Troubleshooting FAQ-ish Section
 
