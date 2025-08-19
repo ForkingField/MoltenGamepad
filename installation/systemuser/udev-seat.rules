@@ -4,6 +4,8 @@
 # Seat access
 KERNEL=="uinput", SUBSYSTEM=="misc", MODE="0660", OPTIONS+="static_node=uinput", TAG+="uaccess"
 
+KERNEL=="event*", MODE="0660", TAG+="uaccess"
+
 
 # Standard gamepads already in 70-uaccess.rules
 

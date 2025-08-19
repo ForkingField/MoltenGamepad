@@ -1,0 +1,14 @@
+option( 'builtin_plugins', type: 'array',
+  value: ['joycon', 'wiimote'],
+  description: 'List of plugins to statically link into the executable'
+)
+
+option('modular_plugins', type: 'array',
+  value: [],
+  description: 'List of plugins to build as shared libraries'
+)
+
+option('manpage', type: 'feature',
+  value: 'auto',
+  description: 'Enable generation of manpage from markdown sources'
+)

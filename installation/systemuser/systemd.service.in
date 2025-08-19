@@ -8,7 +8,7 @@ User=gamepad
 Group=gamepad
 Type=forking
 PIDFile=/run/moltengamepad/pid
-ExecStart=/usr/local/bin/moltengamepad \
+ExecStart=@prefix@/@bindir@/moltengamepad \
  --daemon --pidfile /run/moltengamepad/pid \
  --replace-fifo --fifo-path /run/moltengamepad/fifo \
  --make-socket --socket-path /run/moltengamepad/socket
