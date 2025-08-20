@@ -163,3 +163,5 @@ if not manpage_opt.disabled()
     )
   endif
 endif
+
+subdir('config')
