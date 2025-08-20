@@ -165,3 +165,4 @@ if not manpage_opt.disabled()
 endif
 
 subdir('config')
+subdir('moltengamepadctl')
