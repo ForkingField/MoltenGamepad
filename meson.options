@@ -1,5 +1,5 @@
 option( 'builtin_plugins', type: 'array',
-  value: ['joycon', 'wiimote'],
+  value: ['joycon', 'steamcontroller', 'wiimote'],
   description: 'List of plugins to statically link into the executable'
 )
 

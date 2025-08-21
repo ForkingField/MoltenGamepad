@@ -54,12 +54,20 @@ if unknown_plugins.length() > 0
 endif
 
 linked_plugins = []
-
 foreach name : final_builtin_plugins
+  deps = []
+  foreach dep : plugin_deps[name]
+    deps += dependency(
+      dep,
+      required: true,
+      fallback: [dep, dep + '_dep']
+    )
+  endforeach
+
   linked_plugins += static_library(
     name,
     plugin_sources.get(name, []),
-    dependencies: plugin_deps.get(name, []),
+    dependencies: deps,
     install: false,
   )
 endforeach

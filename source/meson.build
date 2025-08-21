@@ -60,7 +60,7 @@ known_plugins = [
 plugin_deps = {
   'example': [],
   'joycon': [],
-  'steamcontroller': [],
+  'steamcontroller': ['scraw', 'scrawpp'],
   'wiimote': [],
 }
 
