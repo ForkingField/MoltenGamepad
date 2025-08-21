@@ -1,0 +1,4 @@
+@PACKAGE_INIT@
+
+set(SCRAW_VERSION @SCRAW_VERSION@)
+include(${CMAKE_CURRENT_LIST_DIR}/scraw-targets.cmake)

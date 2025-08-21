@@ -1,0 +1,249 @@
+#+TITLE: Steam Controller Protocol
+#+AUTHOR: Dennis Hamester
+#+SETUPFILE: theme-readtheorg-local.setup
+#+OPTIONS: ^:{}
+
+This document is part of the [[https://gitlab.com/dennis-hamester/scraw][scraw project]]. It describes the protocol used by
+the Steam controller. Everything in here is the result of a lot of guess-work
+and trial and error. It is most certainly inaccurate and definitely incomplete.
+
+If you have any extra information on how something works, even if it seems
+insignificant, please share it by opening an [[https://gitlab.com/dennis-hamester/scraw/issues][issue]] or [[https://gitlab.com/dennis-hamester/scraw/merge_requests][merge request]].
+
+* Rendered Version                                                 :noexport:
+A rendered version of this document is available here:
+[[https://dennis-hamester.gitlab.io/scraw/protocol/]].
+
+* Overview
+The controller presents itself as a regular USB device with multiple HID
+conforming interfaces. At least one of these interfaces is always the actual
+controller. The other interfaces are used for keyboard and mouse emulation when
+the controller is in [[*Lizard Mode][lizard mode]].
+
+* TODO HID Interfaces
+
+** TODO Wired Controller
+
+** TODO Wireless Controller
+
+* Differences Between Wired and Wireless Controller
+- The wireless controller sends a burst of interrupt [[*0x01 - State][state packets]] whenever the
+  state changes. This burst remains for about 8 seconds even if the state
+  doesn't change anymore. The wired controller sends state packets only when the
+  state actually changes.
+- The wired controller sends 16-bit values for the triggers. The wireless
+  controller sends only 8-bit values.
+
+* TODO Hot-Plugging
+
+* TODO Pairing
+
+* Lizard Mode
+The term =lizard= mode refers to the state, when the controller itself emulates
+mouse and keyboard. There is no application on the host involved.
+
+Mouse emulation on the right trackpad can be toggled on and off independently.
+
+* Known Issues
+- [[*Lizard Mode][Lizard mode]] does not work properly with the wireless controller.
+  If the interrupt endpoint is not actively queried, the controller will not
+  send any emulated keyboard and mouse events to the receiver.
+
+* Packets
+The general layout of a packet is:
+
+| Field   | Offset |   Size | Type  | Description  |
+|---------+--------+--------+-------+--------------|
+| type    |      0 |      1 | u_int | Packet type  |
+| size    |      1 |      1 | u_int | Payload size |
+| payload |      2 | 0 - 62 |       | Payload      |
+
+When packets are sent or received, they are always padded to a size of 64 bytes.
+The padding bytes do not necessarily need to be zeros.
+
+All packet diagrams in this section describe only the payload part. The only
+exception to this rule the [[*0x01 - State][state packet]], because it uses a different base
+layout. The protocol uses little-endian byte order. There are however some
+cases, where big-endian is used instead. These cases will be marked as such.
+
+** 0x01 - State
+This is the only interrupt packet in the protocol. It describes the state of all
+buttons and axes, among other things.
+
+| Field     | Offset |   Size | Type  | Description     |
+|-----------+--------+--------+-------+-----------------|
+| type      |      0 |      1 | u_int | Always 0x01     |
+| unknown_1 |      1 |      1 |       | Always 0x00     |
+| sub_type  |      2 |      1 | u_int | Packet sub-type |
+| size      |      3 |      1 | u_int | Payload size    |
+| payload   |      4 | 0 - 60 |       | Payload         |
+
+This layout deviates from the general layout in that it does not contain the
+payload size in the second byte. The packet can contain various different
+payloads which are distinguished by the =sub_type= field. Payloads contain up to
+60 bytes.
+
+Some sub-packets contain a sequences number (field =seq=), which is a
+monotonically increasing (unless it wraps across 0xffffffff) unsigned 4-byte
+integer. The sequence number is different for each controller as well as the
+wireless receiver.
+
+*** Sub-Type 0x01 - Update
+The payload =size= is always 60 bytes.
+
+| Field      | Offset | Size | Type     | Description                |
+|------------+--------+------+----------+----------------------------|
+| seq        |      0 |    4 | u_int    | Sequence number            |
+| btn        |      4 |    3 | bitfield | Button states              |
+| l_tr       |      7 |    1 | u_int    | Left trigger               |
+| r_tr       |      8 |    1 | u_int    | Right trigger              |
+| unknown_9  |      9 |    3 |          |                            |
+| l_an_x     |     12 |    2 | s_int    | Left analog x              |
+| l_an_y     |     14 |    2 | s_int    | Left analog y              |
+| r_tp_x     |     16 |    2 | s_int    | Right trackpad x           |
+| r_tp_y     |     18 |    2 | s_int    | Right trackpad y           |
+| l_tr_full  |     20 |    2 | u_int    | Left trigger (wired only)  |
+| r_tr_full  |     22 |    2 | u_int    | Right trigger (wired only) |
+| unknown_24 |     24 |    6 |          |                            |
+| pitch      |     30 |    2 | s_int    | Angular frequency pitch    |
+| yaw        |     32 |    2 | s_int    | Angular frequency yaw      |
+| roll       |     34 |    2 | s_int    | Angular frequency roll     |
+| quat_1     |     36 |    2 | s_int    | Quaternion real component  |
+| quat_i     |     38 |    2 | s_int    | Quaternion i component     |
+| quat_j     |     40 |    2 | s_int    | Quaternion j component     |
+| quat_k     |     42 |    2 | s_int    | Quaternion k component     |
+| unknown_44 |     44 |   16 |          |                            |
+
+The field =btn= contains the state of all discrete buttons, which can either be
+pressed when the bit is set or released otherwise. The following table describes
+all bits from least significant to most significant.
+
+| Bit |     Mask | Description                       |
+|-----+----------+-----------------------------------|
+|   0 | 0x000001 | Right gripper                     |
+|   1 | 0x000002 | Left trackpad (press) or joystick |
+|   2 | 0x000004 | Right trackpad (press)            |
+|   3 | 0x000008 | Left trackpad (touch)             |
+|   4 | 0x000010 | Right trackpad (touch)            |
+|   5 | 0x000020 | Unused                            |
+|   6 | 0x000040 | Joystick                          |
+|   7 | 0x000080 | Left trackpad and joystick        |
+|   8 | 0x000100 | Left trackpad up (press)          |
+|   9 | 0x000200 | Left trackpad right (press)       |
+|  10 | 0x000400 | Left trackpad Left (press)        |
+|  11 | 0x000800 | Left trackpad down (press)        |
+|  12 | 0x001000 | Select                            |
+|  13 | 0x002000 | Steam button                      |
+|  14 | 0x004000 | Start                             |
+|  15 | 0x008000 | Left gripper                      |
+|  16 | 0x010000 | Right trigger                     |
+|  17 | 0x020000 | Left trigger                      |
+|  18 | 0x040000 | Right shoulder                    |
+|  19 | 0x080000 | Left shoulder                     |
+|  20 | 0x100000 | Y                                 |
+|  21 | 0x200000 | B                                 |
+|  22 | 0x400000 | X                                 |
+|  23 | 0x800000 | A                                 |
+
+Pressing the joystick sets both bits 1 and 6 (mask 0x000042). Pressing the left
+trackpad sets only bit 1.
+
+Bit 7 indicates that the left trackpad is touched and the joystick is in use
+(pressed and/or not in center position). If this is the case, the controller
+will send two packets. Both have bit 7 set. One has bit 3 set and =l_an_*= are
+the left trackpad touch position. The other one has bit 3 cleared and =l_an_*=
+are the joystick position. Thus, bit 7 helps determining whether the left
+trackpad is still touched while the position for the joystick is transmitted in
+=l_an_*=.
+
+The left trackpad has four extra bits (8 - 11) which indicate where the trackpad
+is pressed. Only one of these bits is set at a time.
+
+All IMU-related values (=pitch=, =roll=, =raw=, and =quat_*=) are only available
+if the IMU has been enabled.
+
+Sometimes, the values in =unknown_44= contain several duplicates of previous
+fields. But their exact meaning is not known.
+
+*** Sub-Type 0x03 - Hotplug
+The payload =size= is always 1 byte. It is only sent by the wireless receiver.
+
+| Field | Offset | Size | Type  | Description |
+|-------+--------+------+-------+-------------|
+| event |      0 |    1 | u_int | Event type  |
+
+The =status= field indicates what kind of hotplug event happened:
+
+| Values | Description  |
+|--------+--------------|
+|   0x01 | Disconnected |
+|   0x02 | Connected    |
+|   0x03 | Paired       |
+
+More information on this can be found in the [[*Pairing][pairing section]].
+
+*** Sub-Type 0x04 - Sequence
+The payload =size= is always 11 bytes.
+
+| Field      | Offset | Size | Type  | Description     |
+|------------+--------+------+-------+-----------------|
+| seq        |      0 |    4 | u_int | Sequence number |
+| unknown_4  |      4 |    4 |       | Always 0x00     |
+| unknown_8  |      8 |    1 |       |                 |
+| unknown_9  |      9 |    1 |       |                 |
+| unknown_10 |     10 |    1 |       |                 |
+
+This packet is sent regularly with an interval of one second. For wireless
+controllers, the sequence number is not the same as in the update packets.
+
+The fields =unknown_8-9= probably contain the current voltage (in mV). Field
+=unknown_10= is always 0x64 (100). This might be the electric current in mA.
+
+** 0x81 - Disable Lizard Mode
+The payload =size= is always 0 bytes.
+
+This packet disables lizard mode except for the mouse emulation on the right
+trackpad.
+
+** TODO 0x83 - Identification
+
+** 0x85 - Enable Lizard Buttons
+The payload =size= is always 0 bytes.
+
+This packet enables lizard mode except for the mouse emulation on the right
+trackpad.
+
+** TODO 0x87 - Configuration
+
+** 0x8e - Enable Lizard Mouse
+The payload =size= is always 0 bytes.
+
+This packet enables mouse emulation on the right trackpad.
+
+** TODO 0x8f - Haptic Feedback
+
+** TODO 0x95 - Reset
+
+** TODO 0x96 - Unknown
+
+** TODO 0x9f - Turn Off
+
+** TODO 0xa1 - Receiver Identification
+
+** TODO 0xa7 - Calibrate Trackpads
+
+** TODO 0xad - Unknown
+
+** TODO 0xae - Serial Numbers
+
+** TODO 0xb4 - Probe
+
+** TODO 0xb5 - Calibrate IMU
+
+** TODO 0xb6 - Play Audio
+
+** TODO 0xba - Unknown
+
+** TODO 0xbf - Calibrate Joystick
+
+** TODO 0xc1 - Set Audio Indices

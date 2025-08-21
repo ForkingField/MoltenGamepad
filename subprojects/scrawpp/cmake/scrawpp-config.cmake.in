@@ -1,0 +1,8 @@
+@PACKAGE_INIT@
+
+set(SCRAWPP_VERSION @SCRAWPP_VERSION@)
+
+include(CMakeFindDependencyMacro)
+find_dependency(scraw @REQUIRED_SCRAW_VERSION@)
+
+include(${CMAKE_CURRENT_LIST_DIR}/scrawpp-targets.cmake)

@@ -1,0 +1,13 @@
+option(
+  'build_docs',
+  type: 'feature',
+  value: 'auto',
+  description: 'Build and install documentation (requires Doxygen)'
+)
+
+option(
+  'build_scraw_info',
+  type: 'boolean',
+  value: true,
+  description: 'Build and install scraw_info tool'
+)
