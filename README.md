@@ -6,10 +6,12 @@ A flexible remapper for gamepads and other input devices.
 
 Built upon the legacy of prior incarnations:
 
-* [jgeumlek/MoltenGamepad](https://github.com/jgeumlek/MoltenGamepad): 2015-2020.  Original project.
+* jgeumlek: 2015-2020.
+    * [MoltenGamepad](https://github.com/jgeumlek/MoltenGamepad): Original project.
     * [MG-Files](https://github.com/jgeumlek/MG-Files): Configuration files.
     * [moltengamepadctl](https://github.com/jgeumlek/moltengamepadctl): Control client.
-* [AllMeatball/moltengamepad](https://gitlab.com/AllMeatball/moltengamepad): 2024.  Maintenance fork addressing build issues.
+* yyon: 2021.  Joystick calibration and relative inputs.
+* AllMeatball: 2024.  [Maintenance fork](https://gitlab.com/AllMeatball/moltengamepad) addressing build issues.
 
 ## Further reading
 
