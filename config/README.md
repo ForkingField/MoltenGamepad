@@ -1,10 +1,9 @@
-# MG-Files
-Files and configurations for MoltenGamepad
+# MoltenGamepad Configuration Files
 
-These files enable greater convenience for MoltenGamepad
+This directory contains configuration files for convenience.
 
-`gendevices` has files describing controllers that create generic drivers for them.
+* `gendevices`: Controller descriptions for generic drivers.
 
-`profiles` has files describing control profiles
+* `profiles`: Event mappings and per-device options.
 
-This repo should keep files up-to-date with MoltenGamepad's master branch.
+* `profiles-auto`: Profiles that load automatically.
