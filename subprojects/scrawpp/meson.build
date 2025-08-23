@@ -1,7 +1,8 @@
 project(
-  'scrawpp',
-  'cpp',
+  'scrawpp', 'cpp',
   version: '0.2.1',
+  license: 'ISC',
+  license_files: 'LICENSE',
   default_options: ['default_library=static']
 )
 
@@ -9,9 +10,9 @@ scrpp_version = meson.project_version().split('.')
 
 scraw_dep = dependency(
     'scraw',
-    version  : '>=' + meson.project_version(),
-    fallback : ['scraw', 'scraw_dep'],
-    required : true
+    version: '>=' + meson.project_version(),
+    fallback: ['scraw', 'scraw_dep'],
+    required: true
 )
 
 subdir('scrawpp')
@@ -41,3 +42,12 @@ if not meson.is_subproject()
     install_dir: join_paths(get_option('libdir'), 'pkgconfig')
   )
 endif
+
+license_dir = get_option('license_dir')
+
+install_data(
+  join_paths('LICENSE'),
+  install_dir: license_dir,
+  rename: 'LICENSE.' + meson.project_name(),
+  install_tag: 'licenses',
+)

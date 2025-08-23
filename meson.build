@@ -1,17 +1,33 @@
 project(
   'moltengamepad', 'cpp',
   version: files('version.txt'),
+  license: 'MIT',
+  license_files: 'LICENSE',
   default_options: ['cpp_std=c++14'],
 )
 
 cc = meson.get_compiler('cpp')
 
+## depends
 udev_dep    = dependency('libudev', required: true)
 threads_dep = dependency('threads')  # portable -pthread
 dl_dep      = cc.find_library('dl', required: true)  # fallback for libdl
 
-subdir('source') # sets core_srcs, known_plugins, etc
+license_dir = get_option('license_dir')
 
+udev_dir = join_paths(
+  dependency('udev', required: true).get_pkgconfig_variable('udevdir'),
+  'rules.d'
+)
+
+systemd_unit_dir = dependency('systemd', required: true).get_pkgconfig_variable('systemdsystemunitdir')
+
+## include
+subdir('source')
+subdir('config')
+subdir('moltengamepadctl')
+
+## prepare
 generate_eventlists = custom_target(
   'generate_eventlists',
   input: 'tools/generate_key_codes',
@@ -35,7 +51,7 @@ unknown_plugins = []
 builtin_plugins = get_option('builtin_plugins')
 modular_plugins = get_option('modular_plugins')
 
-foreach p : builtin_plugins + modular_plugins
+foreach p: builtin_plugins + modular_plugins
   x = p.to_lower()
   if not known_plugins.contains(x)
     unknown_plugins += [x]
@@ -54,14 +70,15 @@ if unknown_plugins.length() > 0
 endif
 
 linked_plugins = []
-foreach name : final_builtin_plugins
+foreach name: final_builtin_plugins
   deps = []
-  foreach dep : plugin_deps[name]
-    deps += dependency(
-      dep,
-      required: true,
-      fallback: [dep, dep + '_dep']
-    )
+  foreach dep: plugin_deps[name]
+    new_dep = dependency(dep, required: false)
+    if not new_dep.found()
+      new_subproj = subproject(dep, default_options: ['license_dir=' + license_dir])
+      new_dep = new_subproj.get_variable(dep + '_dep')
+    endif
+    deps += new_dep
   endforeach
 
   linked_plugins += static_library(
@@ -72,7 +89,7 @@ foreach name : final_builtin_plugins
   )
 endforeach
 
-foreach name : final_modular_plugins
+foreach name: final_modular_plugins
   linked_plugins += shared_library(
     name,
     plugin_sources.get(name, []),
@@ -81,6 +98,7 @@ foreach name : final_modular_plugins
   )
 endforeach
 
+## executable and data
 executable(
   'moltengamepad',
   [],  # no direct sources, just link libs
@@ -88,13 +106,6 @@ executable(
   install: true,
   install_tag: 'bin',
 )
-
-udev_dir = join_paths(
-  dependency('udev', required: true).get_pkgconfig_variable('udevdir'),
-  'rules.d'
-)
-
-systemd_unit_dir = dependency('systemd', required: true).get_pkgconfig_variable('systemdsystemunitdir')
 
 service_file = configure_file(
   input: 'installation/systemuser/systemd.service.in',
@@ -137,6 +148,13 @@ install_data('installation/systemuser/udev-seat.rules',
   install_tag: 'seat',
 )
 
+install_data(
+  join_paths('LICENSE'),
+  install_dir: license_dir,
+  rename: 'LICENSE.' + meson.project_name(),
+  install_tag: 'licenses',
+)
+
 manpage_opt = get_option('manpage')
 if not manpage_opt.disabled()
   go_md2man = find_program('go-md2man', required: manpage_opt.enabled())
@@ -171,6 +189,3 @@ if not manpage_opt.disabled()
     )
   endif
 endif
-
-subdir('config')
-subdir('moltengamepadctl')

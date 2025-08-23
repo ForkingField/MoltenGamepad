@@ -1,0 +1,6 @@
+option(
+  'license_dir',
+  type: 'string',
+  value: 'share/licenses/scrawpp',
+  description: 'Install path for license files'
+)

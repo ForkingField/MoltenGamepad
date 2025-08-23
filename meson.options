@@ -12,3 +12,10 @@ option('manpage', type: 'feature',
   value: 'auto',
   description: 'Enable generation of manpage from markdown sources'
 )
+
+option(
+  'license_dir',
+  type : 'string',
+  value : 'share/licenses/moltengamepad',
+  description : 'Destination path (relative to install prefix) for collected license files'
+)

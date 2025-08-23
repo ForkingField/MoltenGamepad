@@ -11,3 +11,10 @@ option(
   value: true,
   description: 'Build and install scraw_info tool'
 )
+
+option(
+  'license_dir',
+  type: 'string',
+  value: 'share/licenses/scraw',
+  description: 'Install path for license files'
+)

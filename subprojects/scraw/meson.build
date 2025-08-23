@@ -1,7 +1,8 @@
 project(
-  'scraw',
-  'c',
+  'scraw', 'c',
   version: '0.2.1',
+  license: 'ISC',
+  license_files: 'LICENSE',
   default_options: ['default_library=static']
 )
 
@@ -84,4 +85,13 @@ endif
 scraw_dep = declare_dependency(
   link_with: scraw_lib,
   include_directories: [include_directories('.'), include_directories('scraw')],
+)
+
+license_dir = get_option('license_dir')
+
+install_data(
+  join_paths('LICENSE'),
+  install_dir: license_dir,
+  rename: 'LICENSE.' + meson.project_name(),
+  install_tag: 'licenses',
 )
